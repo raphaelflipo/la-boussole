@@ -1,6 +1,8 @@
 # La Boussole — site de présentation
 
-Site public : https://raphaelflipo.github.io/la-boussole/
+**[Essayer la démo publique 1.0](https://raphaelflipo.github.io/la-boussole/demo.html)** · **[Try the English demo](https://raphaelflipo.github.io/la-boussole/en/demo.html)** · **[Disponibilité des applications](https://raphaelflipo.github.io/la-boussole/telecharger.html)**
+
+La démonstration web se joue dans le navigateur avec des données fictives. Les applications natives 1.0 sont en validation et restent accessibles sur invitation. [Télécharger les fichiers de la vitrine](https://github.com/raphaelflipo/la-boussole/archive/refs/heads/main.zip).
 
 Ce dossier correspond au dépôt autonome `raphaelflipo/la-boussole`. Il ne faut pas le placer dans le dépôt du portfolio sous un dossier du même nom : GitHub Pages publie déjà ce dépôt à l’adresse `/la-boussole/`.
 
@@ -8,9 +10,8 @@ HTML, CSS et JavaScript statiques, sans compilation ni service payant. Aucun pai
 
 ## État présenté
 
-- 1.0 : démonstration privée, validation partielle détaillée par plateforme. Aucun pilote réel ni abonnement ouvert.
-- Aucun paquet d’installation public ni accès TestFlight/App Store vérifié au 12 novembre 2026.
-- La démo fonctionne avec des scénarios fictifs dans la mémoire du navigateur.
+- La démo 1.0 fonctionne dans la mémoire du navigateur, sans compte.
+- La page de disponibilité indique les vérifications effectuées par plateforme et les conditions d’accès aux applications natives.
 - Les prix 0 €, 19 €/mois et 49 €/mois sont prévus, sans activation de paiement.
 
 ## Modifier les contenus
@@ -59,7 +60,7 @@ Baseline de cette révision : `222db96151b2c59339259953807ae1aa740fb771`.
 
 ## Référence 1.0
 
-Mise à jour autorisée du site existant, à visibilité inchangée. Les paquets et sources de l’application restent privés. Aucun fichier ancien n’est proposé au téléchargement ; la page de disponibilité distingue Mac, Android, Windows et l’installation personnelle iPhone. La capture Mac 1.0 montre le scénario familial fictif réellement vérifié. Les pages de compte Firebase, la simulation locale et la charte existante sont conservées.
+La page de disponibilité distingue Mac, Android, Windows et l’installation personnelle iPhone. La capture Mac 1.0 montre le scénario familial fictif vérifié.
 
 La refonte graphique et la navigation mobile du commit 8f37d8b ont été intégrées à la référence 1.0, sans remplacement des pages de compte ni des paramètres Firebase. Les polices proviennent du répertoire `/fonts/` du portfolio sur le même domaine.
 
