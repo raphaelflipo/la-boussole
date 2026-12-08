@@ -34,7 +34,9 @@ Depuis ce dossier : `python3 -m http.server 8000`, puis ouvrir `http://localhost
 
 ## Vérifier la démo
 
-`node scripts/audit.mjs` contrôle les liens locaux, la présence de la politique de sécurité et la syntaxe des scripts. Avec Playwright et Chromium déjà disponibles, lancer `node scripts/demo-smoke.cjs` pour tester les pages FR et EN, huit largeurs, les sept rôles, la réservation familiale, la liste d’attente, les départs, les sous-groupes, les messages, l’adhésion et la réinitialisation. Le contrôle intercepte les ressources du site dans le navigateur de test et vérifie l’absence de nouvelles requêtes et d’écriture dans les stockages pendant les interactions.
+`node scripts/audit.mjs` contrôle les liens locaux, la présence de la politique de sécurité et la syntaxe des scripts. Avec Playwright et Chromium déjà disponibles, lancer `node scripts/demo-smoke.cjs` pour tester les pages d’accueil, de démonstration et de pilote FR/EN à 320, 375, 390, 430, 768, 1024, 1440, 1920 et 2560 px, ainsi que les sept rôles, la réservation familiale, la liste d’attente, les départs, les sous-groupes, les messages, le clavier, le focus, le mouvement réduit et la réinitialisation. Le contrôle intercepte les ressources du site dans le navigateur de test et vérifie l’absence de nouvelles requêtes et d’écriture dans les stockages pendant les interactions.
+
+Les accueils et la démonstration utilisent des polices système pour conserver les mêmes métriques lors du premier rendu, même si les polices de la racine du domaine sont indisponibles. Le test Playwright mesure le CLS sur ces pages sans fichiers de police distants. La CSP stricte conserve `connect-src 'none'` : un `fetch('/robots.txt')` exécuté depuis la page est bloqué, alors que le fichier reste directement consultable à la racine du site. Ne pas assouplir la CSP pour faire réussir un audit Lighthouse; diagnostiquer le résultat à partir de la requête/règle précise et utiliser un contrôle réseau qui n’effectue pas son propre fetch depuis la page.
 
 Les liens `demo.html?role=owner#administration` et `demo.html?role=parent#activites` ouvrent les scénarios locaux documentés dans le guide. Les anciennes URL continuent d’ouvrir le rôle membre par défaut.
 
@@ -49,7 +51,7 @@ Référence des pages de compte. Commit `749f899d3fc63a1a02a644579e87ae302f2cf46
 
 La page de disponibilité distingue Mac, Android, Windows et l’installation personnelle iPhone. La capture Mac 1.0 montre le scénario familial fictif vérifié.
 
-La refonte graphique et la navigation mobile du commit 8f37d8b ont été intégrées à la référence 1.0, sans remplacement des pages de compte ni des paramètres Firebase. Les polices proviennent du répertoire `/fonts/` du portfolio sur le même domaine.
+La refonte graphique et la navigation mobile du commit 8f37d8b ont été intégrées à la référence 1.0, sans remplacement des pages de compte ni des paramètres Firebase. Les polices du répertoire `/fonts/` sont fournies par le site portfolio sur la même origine.
 
 Contrôles 1.0 : 12 pages et 266 liens locaux, syntaxe JavaScript, 11 pages affichées à 390 et 1440 px sans débordement horizontal. Menu mobile ouvert puis fermé avec Échap, thèmes clair/sombre, contrastes des textes principaux supérieurs à 5,3:1, grossissement visuel 200 % puis restauration. Aucun service worker.
 

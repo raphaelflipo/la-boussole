@@ -109,10 +109,33 @@ async function run() {
   } : {});
   try {
     const page = await browser.newPage();
+    await page.addInitScript(() => {
+      let start = 0;
+      let previous = 0;
+      let windowValue = 0;
+      window.demoLayoutShift = 0;
+      const observer = new PerformanceObserver(list => {
+        for (const entry of list.getEntries()) {
+          if (entry.hadRecentInput) continue;
+          if (!windowValue || entry.startTime - previous > 1000 || entry.startTime - start > 5000) {
+            start = entry.startTime;
+            windowValue = 0;
+          }
+          previous = entry.startTime;
+          windowValue += entry.value;
+          window.demoLayoutShift = Math.max(window.demoLayoutShift, windowValue);
+        }
+      });
+      observer.observe({ type: 'layout-shift', buffered: true });
+    });
     const requests = [];
     const errors = [];
+    let maxObservedCLS = 0;
+    let measuredCLS = 0;
     page.on('request', request => requests.push(request.url()));
     page.on('pageerror', error => errors.push(error.message));
+    await page.route('http://boussole.test/fonts/**', route =>
+      route.fulfill({ status: 404, contentType: 'text/plain', body: 'Root-hosted fonts are absent from this fixture.' }));
     await page.route(base + '**', route => {
       const pathname = decodeURIComponent(new URL(route.request().url()).pathname);
       const file = path.resolve(site, pathname.slice('/la-boussole/'.length));
@@ -125,14 +148,50 @@ async function run() {
     for (const lang of ['fr', 'en']) {
       const prefix = lang === 'en' ? 'en/' : '';
       const copy = labels[lang];
-      for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920]) {
+      for (const width of [320, 375, 390, 430, 768, 1024, 1440, 1920, 2560]) {
         await page.setViewportSize({ width, height: 900 });
-        for (const route of ['demo.html', 'pilote.html']) {
+        for (const route of ['index.html', 'demo.html', 'pilote.html']) {
           assert.equal((await page.goto(base + prefix + route)).status(), 200);
-          const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+          const structure = await page.evaluate(() => ({
+            scrollWidth: document.documentElement.scrollWidth,
+            mainCount: document.querySelectorAll('main#contenu').length,
+            headingCount: document.querySelectorAll('main h1').length,
+            fontFamily: getComputedStyle(document.body).fontFamily,
+            fontPreloads: [...document.querySelectorAll('link[rel="preload"][as="font"]')]
+              .map(link => new URL(link.href).pathname)
+          }));
+          const scrollWidth = structure.scrollWidth;
           assert(scrollWidth <= width, lang + ' · ' + route + ' · ' + width + ' px');
+          assert.equal(structure.mainCount, 1, lang + ' · ' + route + ' · main landmark');
+          assert.equal(structure.headingCount, 1, lang + ' · ' + route + ' · page heading');
+          if (route === 'index.html' || route === 'demo.html') {
+            assert.match(structure.fontFamily, /^system-ui/);
+            assert.deepEqual(structure.fontPreloads, []);
+            await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+            const layoutShift = await page.evaluate(() => window.demoLayoutShift);
+            assert(layoutShift <= 0.1, lang + ' · ' + route + ' · CLS ' + layoutShift);
+            maxObservedCLS = Math.max(maxObservedCLS, layoutShift);
+            measuredCLS += 1;
+          }
         }
       }
+      await page.setViewportSize({ width: 390, height: 900 });
+      await page.goto(base + prefix + 'index.html');
+      await page.keyboard.press('Tab');
+      assert(await page.evaluate(() => document.activeElement.classList.contains('skip')));
+      await page.keyboard.press('Enter');
+      assert.equal(await page.evaluate(() => document.activeElement.id), 'contenu');
+      assert.equal(await page.locator('#contenu').evaluate(element => getComputedStyle(element).outlineStyle), 'solid');
+      const menu = page.locator('.menu-toggle');
+      await menu.click();
+      assert.equal(await menu.getAttribute('aria-expanded'), 'true');
+      await page.keyboard.press('Escape');
+      assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+      assert.equal(await page.evaluate(() => document.activeElement.className), 'menu-toggle');
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      assert.equal(await page.locator('.btn').first().evaluate(element => getComputedStyle(element).transitionDuration), '0s');
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      await page.goto(base + prefix + 'pilote.html');
       assert.equal(await page.locator('form').count(), 0);
       await page.getByRole('link', { name: copy.organiserLink }).click();
       await page.waitForURL(url => url.pathname.endsWith('demo.html') && url.searchParams.get('role') === 'owner');
@@ -146,7 +205,7 @@ async function run() {
       assert.deepEqual(await page.evaluate(() => [Object.entries(localStorage), Object.entries(sessionStorage)]), storage);
       assert.deepEqual(errors, []);
     }
-    console.log('32 affichages FR/EN, 7 rôles, foyer, liste d’attente, départ, groupes, messages et réinitialisation validés. Aucun réseau ni stockage ajouté pendant la simulation.');
+    console.log(`54 affichages FR/EN, 7 rôles, foyer, liste d’attente, départ, groupes, messages, clavier, focus et mouvement réduit validés. CLS local max. : ${maxObservedCLS.toFixed(3)} (${measuredCLS} mesures). Aucun réseau ni stockage ajouté pendant la simulation.`);
   } finally {
     await browser.close();
   }
