@@ -1,7 +1,7 @@
-import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js';
+import { initializeApp } from './vendor/firebase/firebase-app.js';
 import {
-  getAuth, applyActionCode, checkActionCode, verifyPasswordResetCode, confirmPasswordReset
-} from 'https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js';
+  initializeAuth, inMemoryPersistence, applyActionCode, checkActionCode, verifyPasswordResetCode, confirmPasswordReset
+} from './vendor/firebase/firebase-auth.js';
 
 const params = new URLSearchParams(location.search);
 const mode = params.get('mode');
@@ -36,7 +36,8 @@ async function run() {
     show('error', 'Lien incomplet', 'Ouvrez directement le lien reçu par e-mail, sans le modifier.');
     return;
   }
-  const auth = getAuth(initializeApp({ apiKey }));
+  // Sans fenêtre de connexion ni session conservée : la page traite un lien, puis s’arrête.
+  const auth = initializeAuth(initializeApp({ apiKey }), { persistence: inMemoryPersistence });
   auth.languageCode = 'fr';
   try {
     if (mode === 'verifyEmail') {
