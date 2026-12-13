@@ -12,7 +12,7 @@ La vitrine bilingue et la démo sont publiées depuis la racine de ce dépôt su
 - `demo.html` / `demo.js` : démonstration fictive. Aucun réseau ni compte.
 - `interet.html` / `interest.js` : fiche préparée localement, sans envoi.
 - `pilote.html` et `en/pilote.html` : préparation de l’essai privé, scénarios de démarrage, validation par appareil, retours et contrôle de confidentialité.
-- `action.html` / `action.js` : liens d’action Firebase (confirmation d’adresse et réinitialisation). Conserver les chemins, les paramètres `mode`, `oobCode`, `apiKey` et les identifiants HTML utilisés par le script. Le SDK Firebase est servi depuis `vendor/firebase/` : voir son README pour la provenance et les empreintes.
+- `action.html` / `action.js` : liens d’action Firebase (confirmation d’adresse et réinitialisation). Conserver les chemins, les paramètres `mode`, `oobCode`, `apiKey` et les identifiants HTML utilisés par le script. Le SDK Firebase est servi depuis `vendor/firebase/` : voir son README pour la provenance et les empreintes. La page refuse toute clé absente de `PROJECT_KEYS` dans `action.js`. En cas de changement de clé ou de projet Firebase, y ajouter l’empreinte SHA-256 de la nouvelle clé web avant d’envoyer des liens.
 
 ## Ouvrir un téléchargement réel
 

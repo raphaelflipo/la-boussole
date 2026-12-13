@@ -13,6 +13,12 @@ const validKey = typeof apiKey === 'string' && /^AIza[0-9A-Za-z_-]{35}$/.test(ap
 if (validAction && validCode && validKey) {
   history.replaceState(history.state, '', location.pathname);
 }
+// Empreintes SHA-256 des clés web acceptées. Une autre clé mènerait vers un projet Firebase étranger.
+const PROJECT_KEYS = ['ed1155ca448ad25b08a580b0fa4a1ad4ec2d7e064f368b33bf5a1ce01e07e7ec'];
+async function isProjectKey(key) {
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key));
+  return PROJECT_KEYS.includes(Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join(''));
+}
 const $ = (id) => document.getElementById(id);
 
 function show(state, title, text) {
@@ -34,6 +40,10 @@ function friendly(error) {
 async function run() {
   if (!validAction || !validCode || !validKey) {
     show('error', 'Lien incomplet', 'Ouvrez directement le lien reçu par e-mail, sans le modifier.');
+    return;
+  }
+  if (!await isProjectKey(apiKey)) {
+    show('error', 'Lien non reconnu', 'Ce lien ne vient pas de La Boussole. Ne saisissez aucun mot de passe et demandez un nouveau lien depuis l’application.');
     return;
   }
   // Sans fenêtre de connexion ni session conservée : la page traite un lien, puis s’arrête.
